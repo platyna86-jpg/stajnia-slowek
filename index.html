@@ -46,6 +46,11 @@ main>*,.pbody>*{flex-shrink:0}
 .tabs{display:flex;background:var(--wood);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 .tabs button{flex:1;color:#e9d9b8;font-family:var(--display);font-weight:600;font-size:15px;padding:8px 4px;border-radius:12px}
 .tabs button[aria-current="true"]{background:var(--hay);color:var(--ink)}
+.seasons{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.season{background:rgba(0,0,0,.2);color:var(--paper);border-radius:16px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;border:3px solid transparent;font-size:14px;font-weight:700}
+.season b{font-family:var(--display);font-size:18px}
+.season em{font-style:normal;background:#ffd54a;color:var(--ink);border-radius:99px;padding:0 6px}
+.season[aria-pressed="true"]{background:var(--hay);color:var(--ink);border-color:#ffd54a}
 .daily{background:var(--pasture-deep);color:var(--paper);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
 .daily .row{display:flex;justify-content:space-between;gap:8px}
 /* stall */
@@ -265,8 +270,22 @@ const SECTIONS=[
   ['neighbour','sąsiad'],['share','współdzielić'],['stay with','mieszkać u kogoś'],['suburb','przedmieście'],
   ['terraced house','dom szeregowy'],['tourist','turysta'],['trip','wycieczka'],['unusual','niezwykły'],
   ['work','działać',{note:'the lift does not work',plNote:'winda nie działa'}]]},
- {id:'R3',unit:3,title:'Repetytorium 3',horse:'Okruszek',coat:'bulany',on:true,foal:true,words:[['juice','sok'],['rabbit','królik']]}
+ {id:'R3',unit:3,title:'Repetytorium 3',horse:'Okruszek',coat:'bulany',on:true,foal:true,words:[['juice','sok'],['rabbit','królik']]},
+ {id:'4a',unit:4,title:'Czas wolny',horse:'Figa',coat:'gniady',on:true,words:[
+  ['chat online','rozmawiać przez internet'],['do a puzzle','rozwiązywać łamigłówki'],['do ballet','ćwiczyć balet'],['do exercise','gimnastykować się'],
+  ['do magic tricks','wykonywać sztuczki magiczne'],['go geocaching','bawić się w geocaching'],['go to a concert','iść na koncert'],['have a picnic','organizować piknik'],
+  ['have a sleepover','nocować u kogoś'],['paint a picture','malować obraz'],['play a board game','grać w grę planszową'],['search the Internet','szukać w internecie'],
+  ['stream videos','transmitować nagrania wideo'],['watch a play','oglądać przedstawienie'],['wear fancy dress','przebierać się w fantazyjne stroje']]},
+ {id:'4c',unit:4,title:'Zajęcia pozalekcyjne',horse:'Melodia',coat:'bulany',on:true,words:[
+  ['arts and crafts','sztuka i rzemiosło'],['breakdance','breakdance (taniec)'],['circus skills','umiejętności cyrkowe'],['cookery','gotowanie'],['drama','aktorstwo'],
+  ['ecology','ekologia'],['science','nauki przyrodnicze'],['technology','technika'],['sewing','szycie']]},
+ {id:'4g',unit:4,title:'Zwroty: prośby',horse:'Sezam',coat:'kasztan',on:false,phrase:true,words:[
+  ['Can I help?','Czy mogę pomóc?'],
+  ["Could you put this cream on Ravi's face now, please?",'Czy mógłbyś nałożyć ten krem na twarz Raviego?'],
+  ['Sorry, can you explain, please?','Przepraszam, czy mógłbyś / mogłabyś to wyjaśnić?'],
+  ['Sorry, can you say that again, please?','Przepraszam, czy możesz powiedzieć to jeszcze raz?']]}
 ];
+const SEASONS=[{u:3,n:'Sezon 1',t:'Miasto i zakupy'},{u:4,n:'Sezon 2',t:'Czas wolny'}];
 const COATS={kasztan:{n:'Kasztan',b:'#a5552a',m:'#5a2a12'},gniady:{n:'Gniady',b:'#7a4424',m:'#1e1410'},bulany:{n:'Bułany',b:'#d8b06a',m:'#2a1c14'},
  siwy:{n:'Arab siwy',b:'#dcd8d0',m:'#8d8a86',rare:1},kary:{n:'Fryz kary',b:'#2f2926',m:'#0f0d0c',rare:1},izabel:{n:'Izabelowaty',b:'#e6c47e',m:'#fff4d6',rare:1}};
 const ITEMS=[{id:'ribbon',n:'Wstążka w grzywie',p:10},{id:'tailbow',n:'Kokarda na ogonie',p:12},{id:'socks',n:'Białe skarpetki',p:15},{id:'blaze',n:'Gwiazdka na czole',p:15},{id:'flowers',n:'Kwiatki w grzywie',p:20},{id:'tailflowers',n:'Kwiatki na ogonie',p:20},{id:'blanket',n:'Zielona derka',p:25,g:'b'},{id:'blanket2',n:'Czerwona derka w gwiazdki',p:30,g:'b'},{id:'hat',n:'Kapelusz kowbojski',p:35,g:'h'},{id:'tophat',n:'Cylinder',p:45,g:'h'},{id:'saddle',n:'Siodło klasyczne',p:40,g:'s'},{id:'saddle2',n:'Siodło westernowe',p:60,g:'s'},{id:'saddle3',n:'Siodło różowe ze złotem',p:80,g:'s'}];
@@ -288,8 +307,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const dayGap=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 let S=null, tab='home', sess=null, raf=0, pickedHorse=null, shopHorse=null, parentOpen=false;
-function fresh(){const a={};SECTIONS.forEach(s=>a[s.id]=s.on);return {v:1,carrots:0,xp:0,words:{},horses:{},active:a,owned:[],streak:0,lastGoal:'',day:{d:today(),n:0},trophy:{g:0,s:0,b:0,obst:0},pin:'',unlockAll:false,custom:[]};}
-function load(){try{const r=localStorage.getItem(lsKey());if(r){const o=JSON.parse(r);if(o&&o.v===1)return Object.assign(fresh(),o);}}catch(e){}return fresh();}
+function fresh(){const a={};SECTIONS.forEach(s=>a[s.id]=s.on);return {v:1,season:3,sxp:{},carrots:0,xp:0,words:{},horses:{},active:a,owned:[],streak:0,lastGoal:'',day:{d:today(),n:0},trophy:{g:0,s:0,b:0,obst:0},pin:'',unlockAll:false,custom:[]};}
+function load(){try{const r=localStorage.getItem(lsKey());if(r){const o=JSON.parse(r);if(o&&o.v===1)S=Object.assign(fresh(),o);return normalize();}}catch(e){}return fresh();}
 const SB='https://fpqtgqesnzyfbbvnfccl.supabase.co',SBK='sb_publishable_HdVGSzIXiDiCyBzddDcCUg_s5oV2six';
 let AUTH=null,cloudBusy=false,cloudDirty=false,cloudState='off';
 function lsKey(){return KEY+(AUTH?':'+AUTH.uid:'');}
@@ -311,7 +330,7 @@ async function pushCloud(){if(!AUTH)return;if(cloudBusy){cloudDirty=true;return;
  cloudBusy=false;if(cloudDirty){cloudDirty=false;pushCloud();}else if(was!==cloudState&&!sess&&tab==='home')render();}
 async function pullCloud(){if(!AUTH)return;cloudState='wait';
  try{const rows=await sbRest('saves?select=data&user_id=eq.'+AUTH.uid),o=rows&&rows[0]&&rows[0].data;
-  if(o&&o.v===1&&(o.ts||0)>(S.ts||0)){S=Object.assign(fresh(),o);localSave();}
+  if(o&&o.v===1&&(o.ts||0)>(S.ts||0)){S=Object.assign(fresh(),o);normalize();localSave();}
   cloudState='on';if((S.ts||0)>((o&&o.ts)||0))pushCloud();}
  catch(e){cloudState=e.status===404?'notable':'err';}
  if(!sess)render();}
@@ -324,15 +343,18 @@ async function doLogin(e){e.preventDefault();const em=$('#lemail').value.trim(),
  b.disabled=false;}
 function allSections(){const a=SECTIONS.slice();if(S.custom.length)a.push({id:'own',unit:0,title:'Własne słówka',horse:'Promyk',coat:'kasztan',words:S.custom.map(c=>[c.en,c.pl])});return a;}
 function wordsOf(sec){return sec.words.map((w,i)=>{const x=w[2]||{};return {id:sec.id+':'+(sec.id==='own'?w[0]:i),sec:sec.id,en:w[0],pl:w[1],note:x.note,plNote:x.plNote,phrase:!!sec.phrase,ord:sec.phrase?(x.ord===undefined?w[0]:x.ord):null,say:x.say||w[0]};});}
+function xp(){return (S.sxp&&S.sxp[S.season])||0;}
+function season(){return SEASONS.find(x=>x.u===S.season)||SEASONS[0];}
+function normalize(){S.sxp=S.sxp||{};if(!S.season)S.season=3;if(S.xp&&!S.sxp[3])S.sxp[3]=S.xp;S.xp=0;SECTIONS.forEach(s=>{if(!(s.id in S.active))S.active[s.id]=s.on;});return S;}
 function rec(w){return S.words[w.id]||(S.words[w.id]={m:0,due:0,wrong:0,seen:0});}
-function level(){let l=1;LV.forEach((x,i)=>{if(S.xp>=x.xp)l=i+1;});return l;}
-function activeSecs(){return allSections().filter(s=>S.active[s.id]!==false&&(s.id==='own'||S.active[s.id]));}
+function level(){let l=1;LV.forEach((x,i)=>{if(xp()>=x.xp)l=i+1;});return l;}
+function activeSecs(){return allSections().filter(s=>(s.id==='own'||s.unit===S.season)&&S.active[s.id]!==false&&(s.id==='own'||S.active[s.id]));}
 function unlocked(){const a=activeSecs();return a.slice(0,S.unlockAll?a.length:BOX[level()-1]);}
 function horse(sec){return S.horses[sec.id]||(S.horses[sec.id]={name:sec.horse,coat:sec.coat,e:60,t:Date.now(),acc:[]});}
 function energy(h){return clamp(Math.round(h.e-(Date.now()-h.t)/36e5*(100/36)),0,100);}
 function setEnergy(h,v){h.e=clamp(v,0,100);h.t=Date.now();}
 function mastery(sec){const w=wordsOf(sec);if(!w.length)return {avg:0,done:0,n:0};let t=0,d=0;w.forEach(x=>{const m=(S.words[x.id]||{m:0}).m;t+=m;if(m>=5)d++;});return {avg:t/w.length,done:d,n:w.length};}
-function addXP(n){const b=level();S.xp+=n;const a=level();if(a>b&&sess)sess.ups=(sess.ups||[]).concat(LV.slice(b,a));}
+function addXP(n){const b=level();S.sxp[S.season]=xp()+n;const a=level();if(a>b&&sess)sess.ups=(sess.ups||[]).concat(LV.slice(b,a));}
 function countCorrect(){if(S.day.d!==today())S.day={d:today(),n:0};S.day.n++;if(S.day.n===GOAL&&S.lastGoal!==today()){const g=S.lastGoal?dayGap(S.lastGoal,today()):99;S.streak=g<=2?S.streak+1:1;S.lastGoal=today();S.carrots+=5;toast('Cel dnia zrobiony! +5 marchewek');}}
 
 /* ---------- mowa ---------- */
@@ -397,15 +419,15 @@ function render(enter){
  $('#main').className=enter?'enter':'';
  if(render.c!==undefined&&render.c!==S.carrots)replay($('#carrots').parentNode,'bump');render.c=S.carrots;
  $('#carrots').textContent=S.carrots;$('#streak').textContent=S.streak;
- $('#lvlname').textContent='Poziom '+l+' · '+cur.n;
- $('#lvlxp').textContent=nx?(S.xp+' / '+nx.xp+' podków'):(S.xp+' podków');
- $('#lvlbar').style.width=(nx?clamp((S.xp-cur.xp)/(nx.xp-cur.xp)*100,0,100):100)+'%';
+ $('#lvlname').textContent=season().n+' · Poziom '+l+' · '+cur.n;
+ $('#lvlxp').textContent=nx?(xp()+' / '+nx.xp+' podków'):(xp()+' podków');
+ $('#lvlbar').style.width=(nx?clamp((xp()-cur.xp)/(nx.xp-cur.xp)*100,0,100):100)+'%';
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
  $('#main').innerHTML=({home:vHome,track:vTrack,shop:vShop,cab:vCab})[tab]();
 }
 function vHome(){
  if(S.day.d!==today())S.day={d:today(),n:0};
- const act=activeSecs(),un=unlocked();let h=`<section class="daily"><div class="row"><span>Cel dnia: ${GOAL} dobrych odpowiedzi</span><span>${Math.min(S.day.n,GOAL)} / ${GOAL}</span></div><div class="bar"><i style="width:${Math.min(S.day.n/GOAL*100,100)}%"></i></div><span class="small">${({on:'Postępy zapisują się na koncie.',wait:'Łączenie z zapisem na koncie…',err:'Brak połączenia z kontem. Postępy zapisują się na tym telefonie i wyślą się później.',off:'Grasz bez logowania. Postępy zapisują się tylko na tym urządzeniu.',notable:'Baza nie jest jeszcze gotowa (brak tabeli saves). Postępy są na razie tylko na tym urządzeniu.'})[cloudState]}</span></section>`;
+ const act=activeSecs(),un=unlocked();let h=`<section class="seasons">${SEASONS.map(z=>{let t=0,d=0;SECTIONS.filter(s=>s.unit===z.u&&S.active[s.id]).forEach(s=>{const m=mastery(s);t+=m.n;d+=m.done;});const fresh=!(S.sxp||{})[z.u];return `<button class="season" data-act="season" data-u="${z.u}" aria-pressed="${S.season===z.u}"><b>${z.n}</b><span>Unit ${z.u} · ${z.t}</span><span class="small">${d} / ${t} opanowanych${fresh&&z.u!==3?' · <em>Nowy!</em>':''}</span></button>`;}).join('')}</section><section class="daily"><div class="row"><span>Cel dnia: ${GOAL} dobrych odpowiedzi</span><span>${Math.min(S.day.n,GOAL)} / ${GOAL}</span></div><div class="bar"><i style="width:${Math.min(S.day.n/GOAL*100,100)}%"></i></div><span class="small">${({on:'Postępy zapisują się na koncie.',wait:'Łączenie z zapisem na koncie…',err:'Brak połączenia z kontem. Postępy zapisują się na tym telefonie i wyślą się później.',off:'Grasz bez logowania. Postępy zapisują się tylko na tym urządzeniu.',notable:'Baza nie jest jeszcze gotowa (brak tabeli saves). Postępy są na razie tylko na tym urządzeniu.'})[cloudState]}</span></section>`;
  if(!act.length)h+='<div class="locked"><h3>Brak słówek do nauki</h3>Poproś rodzica, żeby zaznaczył rozdziały w panelu rodzica.</div>';
  un.forEach(sec=>{const ho=horse(sec),e=energy(ho),m=mastery(sec),g=ho.groomed===today();
   h+=`<article class="stall"><div class="arch${sec.foal?' foal':''}">${g?'<span class="shine">wyczesany</span>':''}${horseSVG(ho)}<button class="plate" data-act="rename" data-sec="${sec.id}">${esc(ho.name)} ✎</button></div>
@@ -573,9 +595,9 @@ function pinOk(){const v=$('#pin').value.trim();if(!/^\d{4}$/.test(v)){$('#pinms
  if(!S.pin){S.pin=v;save();}else if(S.pin!==v){$('#pinmsg').textContent='Zły PIN.';return;}parentPanel();}
 function parentPanel(){parentOpen=true;const hard=pool().map(w=>({w,n:(S.words[w.id]||{}).wrong||0})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n).slice(0,8);
  modal(`<h2>Panel rodzica</h2>
- <h3>Co jest teraz do nauki</h3><p class="small">Link dla klasy V · Unit 3</p>
- ${SECTIONS.map(s=>{const m=mastery(s);return `<label><input type="checkbox" id="sec-${s.id}" data-sec="${s.id}" ${S.active[s.id]?'checked':''}> ${s.id} · ${esc(s.title)}<span class="stat">${m.done} / ${m.n} opanowanych</span></label>`;}).join('')}
- <p class="small">Kolejne unity pojawią się tutaj po dodaniu ich list słówek.</p>
+ <h3>Co jest teraz do nauki</h3><p class="small">Link dla klasy V. Córka przełącza sezony na ekranie stajni.</p>
+ ${SECTIONS.map((s,i)=>{const hd=(i===0||SECTIONS[i-1].unit!==s.unit)?`<p class="small" style="margin-top:6px"><b>${(SEASONS.find(z=>z.u===s.unit)||{}).n||''} · Unit ${s.unit}</b></p>`:'';return hd+(()=>{const m=mastery(s);return `<label><input type="checkbox" id="sec-${s.id}" data-sec="${s.id}" ${S.active[s.id]?'checked':''}> ${s.id} · ${esc(s.title)}<span class="stat">${m.done} / ${m.n} opanowanych</span></label>`;})();}).join('')}
+ <p class="small">Kolejne unity dodam po przesłaniu zdjęć stron Word List.</p>
  <label><input type="checkbox" id="unlockall" ${S.unlockAll?'checked':''}> Otwórz od razu wszystkie boksy (np. przed klasówką)</label>
  <h3>Najtrudniejsze słówka</h3>${hard.length?'<ul>'+hard.map(x=>`<li>${esc(x.w.en)} – ${esc(x.w.pl)} (błędy: ${x.n})</li>`).join('')+'</ul>':'<p class="small">Na razie brak pomyłek.</p>'}
  <h3>Dźwięki</h3><label><input type="checkbox" id="soundoff" ${S.soundOff?'checked':''}> Wyłącz dźwięki gry</label>
@@ -589,6 +611,7 @@ function putOn(ho,it){if(it.g)ho.acc=ho.acc.filter(a=>(ITEMS.find(x=>x.id===a)||
 /* ---------- zdarzenia ---------- */
 const A={
  tab:d=>{tab=d.tab;render(true);$('#main').scrollTop=0;},
+ season:d=>{const u=+d.u;if(u===S.season)return;S.season=u;save();pickedHorse=null;shopHorse=null;render(true);sfx('buy');toast(season().n+': '+season().t);},
  train:d=>startRound('train',d.sec),write:d=>startRound('write',d.sec),feed:d=>startRound('feed',d.sec),groom:d=>startGroom(d.sec),
  pick:d=>{pickedHorse=d.sec;render();},race:d=>startRace(+d.id),obst:()=>startObst(),
  quit:()=>closePlay(),again:()=>{const m=sess.mode,s=sess.sec.id;startRound(m==='feed'?'train':m,s);},say:()=>speak(sess.q.w.say),introok:()=>{const w=sess.q.w;sess.q=makeQ(w,sess.mode==='write'?writeKind(w):'mc_en_pl');drawQ();},
@@ -609,7 +632,7 @@ const A={
  addword:()=>{const en=$('#cen').value.trim(),pl=$('#cpl').value.trim();if(!en||!pl)return toast('Wpisz słówko po angielsku i po polsku.');if(S.custom.find(c=>norm(c.en)===norm(en)))return toast('To słówko już jest na liście.');S.custom.push({en,pl});S.active.own=true;save();parentPanel();},
  delword:d=>{const c=S.custom.splice(+d.i,1)[0];if(c)delete S.words['own:'+c.en];save();parentPanel();},
  reset1:(d,b)=>{b.textContent='Na pewno? Dotknij jeszcze raz';b.dataset.act='reset2';},
- reset2:()=>{const pin=S.pin,cu=S.custom;S=fresh();S.pin=pin;S.custom=cu;save();closeModal();render();toast('Postępy wyzerowane.');}
+ reset2:()=>{const pin=S.pin,cu=S.custom;S=normalize(fresh());S.pin=pin;S.custom=cu;save();closeModal();render();toast('Postępy wyzerowane.');}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(f)f(b.dataset,b);});
 document.addEventListener('change',e=>{const t=e.target;if(!parentOpen)return;if(t.dataset&&t.dataset.sec){S.active[t.dataset.sec]=t.checked;save();}else if(t.id==='unlockall'){S.unlockAll=t.checked;save();}else if(t.id==='voiceoff'){S.voiceOff=t.checked;save();}else if(t.id==='soundoff'){S.soundOff=t.checked;save();}});
