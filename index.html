@@ -245,7 +245,7 @@ svg.idle,svg.run{overflow:visible}
 .rank li.me{outline:3px solid #ffd54a}
 .rank .pos{font-family:var(--display);font-size:20px;text-align:center}
 .rank .sub{font-size:12px;opacity:.7;font-weight:700}
-.emoji{font-size:54px;line-height:1.1}
+.emoji{font-size:54px;line-height:1.1;animation:popin .4s cubic-bezier(.2,.9,.3,1.25) both}
 .tag{display:inline-block;background:#bfe3f5;border-radius:99px;padding:0 8px;font-size:12px;font-weight:800;margin-left:4px}
 .shop.off{opacity:.55}
 @media print{body *{visibility:hidden!important}#diploma,#diploma *{visibility:visible!important}#diploma{position:fixed;left:0;right:0;top:0;margin:0 auto;max-width:640px}#modal,#play{background:none!important}}
@@ -326,6 +326,8 @@ const SECTIONS=[
   ['Sorry, can you explain, please?','Przepraszam, czy mógłbyś / mogłabyś to wyjaśnić?'],
   ['Sorry, can you say that again, please?','Przepraszam, czy możesz powiedzieć to jeszcze raz?']]}
 ];
+const PIC={"baker's": "🍞", "bookshop": "📚", "butcher's": "🥩", "charity shop": "💝", "corner shop": "🏪", "florist's": "💐", "games shop": "🎮", "greengrocer's": "🥦", "pet shop": "🐶", "pharmacy": "💊", "shoe shop": "👟", "sports shop": "⚽", "sweet shop": "🍬", "toy shop": "🧸", "a bottle of": "🍾", "a box of": "📦", "a bouquet of": "💐", "a bunch of": "🍌", "a can of": "🥫", "a carton of": "🧃", "a loaf of": "🍞", "a pack of": "🃏", "a packet of": "🥨", "a pair of": "🧦", "a slice of": "🍕", "How many...?": "🔢", "How much...?": "⚖️", "How / What about going to town?": "🏙️", "I can't.": "🙅", "I don't feel like + -ing.": "😒", "I'm not sure.": "🤔", "OK. Let's do that.": "👍", "Shall we go to town?": "🏙️", "That's a good idea.": "💡", "Why don't we go to town?": "🚶", "Would you like to go to town?": "🏙️", "Yes, I'd love to.": "😍", "along": "➡️", "balcony": "🌇", "block of flats": "🏢", "canal": "🛶", "lift": "🛗", "neighbour": "👋", "share": "🤝", "stay with": "🛏️", "suburb": "🌳", "terraced house": "🏘️", "tourist": "📸", "trip": "🧳", "unusual": "🦄", "work": "⚙️", "juice": "🧃", "rabbit": "🐰", "chat online": "💬", "do a puzzle": "🧩", "do ballet": "🩰", "do exercise": "🤸", "do magic tricks": "🎩", "go geocaching": "🧭", "go to a concert": "🎤", "have a picnic": "🧺", "have a sleepover": "🛌", "paint a picture": "🎨", "play a board game": "🎲", "search the Internet": "🔎", "stream videos": "📹", "watch a play": "🎭", "wear fancy dress": "🦸", "arts and crafts": "✂️", "breakdance": "🕺", "circus skills": "🤹", "cookery": "🍳", "drama": "🎬", "ecology": "♻️", "science": "🔬", "technology": "💻", "sewing": "🧵", "Can I help?": "🙋", "Could you put this cream on Ravi's face now, please?": "🧴", "Sorry, can you explain, please?": "❓", "Sorry, can you say that again, please?": "🔁"};
+function pic(w){const e=PIC[w.en];return e?`<div class="emoji" aria-hidden="true">${e}</div>`:'';}
 const SEASONS=[{u:3,n:'Sezon 1',t:'Miasto i zakupy'},{u:4,n:'Sezon 2',t:'Czas wolny'}];
 const COATS={kasztan:{n:'Kasztan',b:'#a5552a',m:'#5a2a12'},gniady:{n:'Gniady',b:'#7a4424',m:'#1e1410'},bulany:{n:'Bułany',b:'#d8b06a',m:'#2a1c14'},
  siwy:{n:'Arab siwy',b:'#dcd8d0',m:'#8d8a86',rare:1},kary:{n:'Fryz kary',b:'#2f2926',m:'#0f0d0c',rare:1},izabel:{n:'Izabelowaty',b:'#e6c47e',m:'#fff4d6',rare:1},
@@ -605,14 +607,14 @@ function nextQ(){
  const w=sess.queue[sess.i],r=rec(w);header();
  if((sess.mode==='train'||sess.mode==='write')&&!r.seen){r.seen=1;drawIntro(w);return;}
  sess.q=makeQ(w,sess.mode==='exam'?examKind(w,sess.i):sess.mode==='obst'||sess.mode==='write'?writeKind(w):kindFor(w,r.m));drawQ();}
-function drawIntro(w){$('#pbody').innerHTML=`<div class="q"><p class="hint">Nowe słówko</p><p class="word">${esc(w.en)}</p>${w.note?`<p class="note">${esc(w.note)}</p>`:''}<p class="note" style="font-size:20px;opacity:1">${esc(w.pl)}${w.plNote?' ('+esc(w.plNote)+')':''}</p>${canSpeak?'<button class="say" data-act="say">Posłuchaj</button>':''}</div><button class="btn go" data-act="introok">Rozumiem, dalej</button>`;sess.q={w,kind:'intro'};speak(w.say);}
+function drawIntro(w){$('#pbody').innerHTML=`<div class="q"><p class="hint">Nowe słówko</p>${pic(w)}<p class="word">${esc(w.en)}</p>${w.note?`<p class="note">${esc(w.note)}</p>`:''}<p class="note" style="font-size:20px;opacity:1">${esc(w.pl)}${w.plNote?' ('+esc(w.plNote)+')':''}</p>${canSpeak?'<button class="say" data-act="say">Posłuchaj</button>':''}</div><button class="btn go" data-act="introok">Rozumiem, dalej</button>`;sess.q={w,kind:'intro'};speak(w.say);}
 function drawQ(){const q=sess.q,w=q.w,k=q.kind,pl=esc(w.pl)+(w.plNote?' <span class="note">('+esc(w.plNote)+')</span>':'');let h='';
- if(k==='mc_en_pl')h=`<div class="q"><p class="hint">Co to znaczy?</p><p class="word">${esc(w.en)}</p>${w.note?`<p class="note">${esc(w.note)}</p>`:''}${canSpeak?'<button class="say" data-act="say">Posłuchaj</button>':''}</div>`;
+ if(k==='mc_en_pl')h=`<div class="q"><p class="hint">Co to znaczy?</p>${pic(w)}<p class="word">${esc(w.en)}</p>${w.note?`<p class="note">${esc(w.note)}</p>`:''}${canSpeak?'<button class="say" data-act="say">Posłuchaj</button>':''}</div>`;
  else if(k==='listen')h=`<div class="q"><p class="hint">Posłuchaj i wybierz znaczenie</p><button class="say" data-act="say" style="font-size:20px;padding:14px 24px">Odtwórz jeszcze raz</button></div>`;
- else if(k==='mc_pl_en')h=`<div class="q"><p class="hint">Jak to będzie po angielsku?</p><p class="word">${pl}</p></div>`;
- else if(k==='tiles')h=`<div class="q"><p class="hint">Ułóż słówko z liter</p><p class="word">${pl}</p></div><div class="slots" id="slots"></div><div class="tiles" id="tiles"></div>`;
- else if(k==='order')h=`<div class="q"><p class="hint">Ułóż zdanie</p><p class="word" style="font-size:24px">${pl}</p></div><div class="slots" id="slots"></div><div class="tiles" id="tiles"></div>`;
- else if(k==='type')h=`<div class="q"><p class="hint">Napisz po angielsku</p><p class="word">${pl}</p></div><input class="type" id="typed" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Twoja odpowiedź"><button class="btn go" data-act="check">Sprawdź</button>`;
+ else if(k==='mc_pl_en')h=`<div class="q"><p class="hint">Jak to będzie po angielsku?</p>${pic(w)}<p class="word">${pl}</p></div>`;
+ else if(k==='tiles')h=`<div class="q"><p class="hint">Ułóż słówko z liter</p>${pic(w)}<p class="word">${pl}</p></div><div class="slots" id="slots"></div><div class="tiles" id="tiles"></div>`;
+ else if(k==='order')h=`<div class="q"><p class="hint">Ułóż zdanie</p>${pic(w)}<p class="word" style="font-size:24px">${pl}</p></div><div class="slots" id="slots"></div><div class="tiles" id="tiles"></div>`;
+ else if(k==='type')h=`<div class="q"><p class="hint">Napisz po angielsku</p>${pic(w)}<p class="word">${pl}</p></div><input class="type" id="typed" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Twoja odpowiedź"><button class="btn go" data-act="check">Sprawdź</button>`;
  if(q.opts)h+=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-act="opt" data-i="${i}">${esc(q.label(o))}</button>`).join('')}</div>`;
  h+='<div id="fb"></div>';$('#pbody').innerHTML=h;
  if(k==='tiles'||k==='order')drawTiles();
