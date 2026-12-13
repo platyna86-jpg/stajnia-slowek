@@ -44,7 +44,8 @@ main{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:
 main>*,.pbody>*{flex-shrink:0}
 .pbody>.btn{flex:none}
 .tabs{display:flex;background:var(--wood);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-.tabs button{flex:1;color:#e9d9b8;font-family:var(--display);font-weight:600;font-size:15px;padding:8px 4px;border-radius:12px}
+.tabs button{flex:1;color:#e9d9b8;font-family:var(--display);font-weight:600;font-size:14px;padding:8px 2px;border-radius:12px;position:relative}
+.tabs button.dot::after{content:'';position:absolute;top:4px;right:8px;width:9px;height:9px;border-radius:50%;background:#ffd54a;box-shadow:0 0 0 2px var(--wood)}
 .tabs button[aria-current="true"]{background:var(--hay);color:var(--ink)}
 .seasons{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .season{background:rgba(0,0,0,.2);color:var(--paper);border-radius:16px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;border:3px solid transparent;font-size:14px;font-weight:700}
@@ -248,6 +249,30 @@ svg.idle,svg.run{overflow:visible}
 .emoji{font-size:54px;line-height:1.1;animation:popin .4s cubic-bezier(.2,.9,.3,1.25) both}
 .tag{display:inline-block;background:#bfe3f5;border-radius:99px;padding:0 8px;font-size:12px;font-weight:800;margin-left:4px}
 .shop.off{opacity:.55}
+.comic{display:flex;flex-direction:column;gap:10px}
+.comic svg.scene{width:100%;height:auto;border-radius:14px;border:4px solid var(--wood);background:#cfe6f2;display:block;animation:popin .35s both}
+.comic .txt{font-size:17px;font-weight:700;line-height:1.4}
+.comic .say{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 12px;font-weight:800;font-size:17px;position:relative;margin-top:4px;text-align:left}
+.comic .say::before{content:'';position:absolute;left:24px;top:-12px;border:6px solid transparent;border-bottom:8px solid var(--ink)}
+.comic .say small{display:block;font-weight:700;opacity:.7;font-size:14px;margin-top:2px}
+.comic .who{font-size:13px;font-weight:800;opacity:.75;text-align:left}
+.comic .pages{display:flex;gap:5px;justify-content:center}
+.comic .pages i{width:8px;height:8px;border-radius:50%;background:var(--hay-deep)}
+.comic .pages i.on{background:var(--barn)}
+.barn svg{width:100%;height:auto;display:block;border-radius:14px}
+.quest{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:2px solid var(--hay-deep);font-weight:700;font-size:14px}
+.quest b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--hay-deep);font-family:var(--display)}
+.quest.done b{background:var(--ok);color:#fff}
+.quest.now{background:rgba(255,213,74,.35);border-radius:12px;padding:8px 6px}
+.quest.now b{background:#ffd54a}
+.quest.todo{opacity:.55}
+.quest .btn{min-width:0;flex:none;padding:6px 12px;font-size:14px;min-height:36px}
+.quest .bar{margin-top:4px;background:var(--hay-deep)}
+.quest .bar i{background:var(--ok)}
+.letter{background:#fffdf5;border:2px solid #d9c79a;border-radius:6px;padding:16px;font-family:"Nunito",sans-serif;font-size:17px;line-height:1.6;box-shadow:0 3px 0 #d9c79a;background-image:repeating-linear-gradient(transparent 0 26px,#eadfc3 26px 27px)}
+.letter .vw{background:#ffe98a;border-radius:4px;padding:0 2px;font:inherit;font-weight:800;color:var(--ink)}
+.clue{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px;padding:6px 0}
+.clue span:first-child{font-size:24px}
 @media print{body *{visibility:hidden!important}#diploma,#diploma *{visibility:visible!important}#diploma{position:fixed;left:0;right:0;top:0;margin:0 auto;max-width:640px}#modal,#play{background:none!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -264,6 +289,7 @@ svg.idle,svg.run{overflow:visible}
   <main id="main"></main>
   <nav class="tabs" id="tabs">
     <button data-act="tab" data-tab="home">Stajnia</button>
+    <button data-act="tab" data-tab="story" id="storytab">Historia</button>
     <button data-act="tab" data-tab="track">Tor</button>
     <button data-act="tab" data-tab="shop">Siodlarnia</button>
     <button data-act="tab" data-tab="cab">Gablota</button>
@@ -415,7 +441,7 @@ function allSections(){const a=SECTIONS.slice();if(S.custom.length)a.push({id:'o
 function wordsOf(sec){return sec.words.map((w,i)=>{const x=w[2]||{};return {id:sec.id+':'+(sec.id==='own'?w[0]:i),sec:sec.id,en:w[0],pl:w[1],note:x.note,plNote:x.plNote,phrase:!!sec.phrase,ord:sec.phrase?(x.ord===undefined?w[0]:x.ord):null,say:x.say||w[0]};});}
 function xp(){return (S.sxp&&S.sxp[S.season])||0;}
 function season(){return SEASONS.find(x=>x.u===S.season)||SEASONS[0];}
-function normalize(o){if(o)S=o;S.sxp=S.sxp||{};S.cards=S.cards||[];S.mastered=S.mastered||{};S.exams=S.exams||{};S.week=S.week||{k:'',n:0};if(!S.season)S.season=3;if(S.xp&&!S.sxp[3])S.sxp[3]=S.xp;S.xp=0;SECTIONS.forEach(s=>{if(!(s.id in S.active))S.active[s.id]=s.on;});return S;}
+function normalize(o){if(o)S=o;S.story=S.story||{seen:{},ch:{},built:0,letters:{},clues:[]};S.sxp=S.sxp||{};S.cards=S.cards||[];S.mastered=S.mastered||{};S.exams=S.exams||{};S.week=S.week||{k:'',n:0};if(!S.season)S.season=3;if(S.xp&&!S.sxp[3])S.sxp[3]=S.xp;S.xp=0;SECTIONS.forEach(s=>{if(!(s.id in S.active))S.active[s.id]=s.on;});return S;}
 function rec(w){return S.words[w.id]||(S.words[w.id]={m:0,due:0,wrong:0,seen:0});}
 function level(){let l=1;LV.forEach((x,i)=>{if(xp()>=x.xp)l=i+1;});return l;}
 function activeSecs(){return allSections().filter(s=>(s.id==='own'||s.unit===S.season)&&S.active[s.id]!==false&&(s.id==='own'||S.active[s.id]));}
@@ -426,7 +452,7 @@ function setEnergy(h,v){h.e=clamp(v,0,100);h.t=Date.now();}
 function mastery(sec){const w=wordsOf(sec);if(!w.length)return {avg:0,done:0,n:0};let t=0,d=0;w.forEach(x=>{const m=(S.words[x.id]||{m:0}).m;t+=m;if(m>=5)d++;});return {avg:t/w.length,done:d,n:w.length};}
 function addXP(n){const b=level();S.sxp[S.season]=xp()+n;const a=level();if(a>b&&sess)sess.ups=(sess.ups||[]).concat(LV.slice(b,a));}
 function weekKey(){const d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));return m.getFullYear()+'-'+(m.getMonth()+1)+'-'+m.getDate();}
-function countCorrect(){if(S.day.d!==today())S.day={d:today(),n:0};S.day.n++;const wk=weekKey();if(S.week.k!==wk)S.week={k:wk,n:0};S.week.n++;if(S.day.n===GOAL&&S.lastGoal!==today()){const g=S.lastGoal?dayGap(S.lastGoal,today()):99;S.streak=g<=2?S.streak+1:1;S.lastGoal=today();S.carrots+=5;toast('Cel dnia zrobiony! W stajni czeka podkowa szczęścia.');}}
+function countCorrect(){if(S.day.d!==today())S.day={d:today(),n:0};S.day.n++;const wk=weekKey();if(S.week.k!==wk)S.week={k:wk,n:0};S.week.n++;storyEvent('correct');if(sess&&sess.mode==='write')storyEvent('write');if(S.day.n===GOAL&&S.lastGoal!==today()){const g=S.lastGoal?dayGap(S.lastGoal,today()):99;S.streak=g<=2?S.streak+1:1;S.lastGoal=today();S.carrots+=5;toast('Cel dnia zrobiony! W stajni czeka podkowa szczęścia.');}}
 
 /* ---------- mowa ---------- */
 const speechApi=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
@@ -507,7 +533,8 @@ function render(enter){
  $('#lvlxp').textContent=nx?(xp()+' / '+nx.xp+' podków'):(xp()+' podków');
  $('#lvlbar').style.width=(nx?clamp((xp()-cur.xp)/(nx.xp-cur.xp)*100,0,100):100)+'%';
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
- $('#main').innerHTML=({home:vHome,track:vTrack,shop:vShop,cab:vCab})[tab]();
+ $('#main').innerHTML=({home:vHome,story:vStory,track:vTrack,shop:vShop,cab:vCab})[tab]();
+ $('#storytab').classList.toggle('dot',storyAlert());
  if(tab==='cab')loadRank();
 }
 function vHome(){
@@ -588,7 +615,7 @@ function startRace(id){const r=RACES[id],sec=secById(pickedHorse),ho=horse(sec);
  const w=pool().filter(x=>unlocked().find(s=>s.id===x.sec)&&(S.words[x.id]||{}).seen);
  if(w.length<4){toast('Najpierw potrenuj. Potrzebujesz co najmniej 4 poznanych słówek.');return;}
  setEnergy(ho,energy(ho)-30);save();
- const names=shuffle(['Błyskawica','Grom','Mgiełka','Kometa','Zefir']),coats=shuffle(Object.keys(COATS));
+ const names=shuffle(['Błyskawica','Grom','Mgiełka','Kometa','Zefir']),coats=shuffle(Object.keys(COATS));{const cq=curQuest();if(cq&&cq.q.t==='race'){names[0]='Pan Grzywa';}}
  sess={mode:'race',race:r,sec,ho,words:w,ok:0,bad:0,pos:Math.round(mastery(sec).avg)*.03,start:0,riv:r.t.map((t,i)=>({t,name:names[i],coat:coats[i],pos:0})),gain:{c:0,x:0},last:null};
  openPlay();sess.start=performance.now();raf=requestAnimationFrame(tick);nextQ();}
 function tick(now){if(!sess||sess.mode!=='race'||sess.over)return;const el=(now-sess.start)/1000;sess.riv.forEach(r=>r.pos=Math.min(1,el/r.t));drawTrack();
@@ -596,7 +623,7 @@ function tick(now){if(!sess||sess.mode!=='race'||sess.over)return;const el=(now-
 function drawTrack(){const set=(id,p)=>{const e=document.getElementById(id);if(e)e.style.left='calc('+(p*100)+'% - '+(p*76)+'px)';};set('rn-me',Math.min(sess.pos,1));sess.riv.forEach((r,i)=>set('rn-'+i,r.pos));}
 function openPlay(){const p=$('#play');p.hidden=false;
  p.innerHTML=`<div class="pwrap"><div class="ptop"><button class="quit" data-act="quit" aria-label="Zakończ">✕</button><div class="bar"><i id="pbar"></i></div><span id="pinfo"></span></div>${sess.mode==='race'?`<div class="track" style="position:relative"><div class="finish"></div><div class="lane me"><span class="who">${esc(sess.ho.name)}</span><div class="runner" id="rn-me" style="left:0">${horseSVG(sess.ho,'run')}</div></div>${sess.riv.map((r,i)=>`<div class="lane"><span class="who">${r.name}</span><div class="runner" id="rn-${i}" style="left:0">${horseSVG({coat:r.coat,name:r.name},'run')}</div></div>`).join('')}</div>`:`<div class="buddy" id="buddy">${horseSVG(sess.ho||horse(unlocked()[0]))}</div>`}<div class="pbody" id="pbody"></div></div>`;}
-function closePlay(){cancelAnimationFrame(raf);sess=null;$('#play').hidden=true;try{if(canSpeak)speechSynthesis.cancel();}catch(e){}save();render(true);}
+function closePlay(){cancelAnimationFrame(raf);sess=null;if(storyAlert())setTimeout(()=>toast('Nowa scena czeka w zakładce Historia!'),600);$('#play').hidden=true;try{if(canSpeak)speechSynthesis.cancel();}catch(e){}save();render(true);}
 function header(){const b=$('#pbar'),i=$('#pinfo');if(!b)return;
  if(sess.mode==='race'){b.style.width=Math.min(sess.pos,1)*100+'%';i.textContent=sess.ok+' / 12';}
  else{b.style.width=sess.i/sess.queue.length*100+'%';i.innerHTML=sess.mode==='obst'?'<span class="hearts">'+'♥'.repeat(sess.lives)+'</span>':(sess.i+1>sess.queue.length?sess.queue.length:sess.i+1)+' / '+sess.queue.length;}}
@@ -654,12 +681,14 @@ function ups(){return (sess.ups||[]).map(u=>`<div class="up">Nowy poziom: ${u.n}
 function finishRound(){const total=sess.ok+sess.bad;let title,extra='';
  if(sess.mode==='exam'){const pct=Math.round(sess.ok/sess.queue.length*100),u=S.season,prev=S.exams[u],pass=pct>=80;
   S.exams[u]={best:Math.max(pct,prev?prev.best:0),date:new Date().toLocaleDateString('pl-PL'),pass:pass||!!(prev&&prev.pass)};
+  if(pass)storyEvent('exam');
   if(pass&&!(prev&&prev.pass)){S.carrots+=30;sess.gain.c+=30;addXP(10);sess.gain.x+=10;grantCard('Za zdany egzamin: '+season().n+'.');}
   if(pass&&prev&&prev.pass&&pct>prev.best){S.carrots+=10;sess.gain.c+=10;}
   save();$('#pbar').style.width='100%';sfx(pass?'win':'no');if(pass)confetti(200);
   $('#pbody').innerHTML=`<div class="sum"><h2>${pass?'Egzamin zdany!':'Jeszcze nie tym razem'}</h2><p class="big">${pct}%</p><p>${sess.ok} z ${sess.queue.length} dobrych odpowiedzi.${pass?'':' Do zaliczenia potrzeba 80%. Potrenuj słówka z panelu i spróbuj znowu.'}</p><p><b>+${sess.gain.c} marchewek · +${sess.gain.x} podków</b></p>${pass?diplomaHTML(u)+'<button class="btn go" data-act="print">Drukuj dyplom</button>':''}${ups()}<button class="btn alt" data-act="quit">Wróć do stajni</button></div>`;rewardCheck();return;}
  if(sess.mode==='obst'){const clean=sess.lives===3&&sess.ok>=8;S.carrots+=sess.ok+(clean?10:0);sess.gain.c+=sess.ok+(clean?10:0);if(sess.ok>S.trophy.obst)S.trophy.obst=Math.min(8,sess.ok);title=sess.lives<=0?'Koniec przejazdu':clean?'Czysty przejazd!':'Przejazd ukończony';extra=`<p class="big">${sess.ok} / 8</p><p>przeszkód pokonanych</p>`;}
  else{const flawless=sess.bad===0;if(flawless){S.carrots+=3;sess.gain.c+=3;addXP(3);sess.gain.x+=3;}
+  if(sess.mode==='feed')storyEvent('feed');
   title=sess.mode==='feed'?sess.ho.name+' nakarmiony':sess.mode==='write'?(flawless?'Pisanie bez błędu!':'Pisanie ukończone'):flawless?'Trening bez błędu!':'Trening ukończony';
   extra=`${horseSVG(sess.ho)}<p class="big">${sess.ok} / ${total}</p><p>${sess.mode==='feed'?'Energia: '+energy(sess.ho)+'%':'dobrych odpowiedzi'}</p>`;}
  save();$('#pbar').style.width='100%';sfx('win');confetti(sess.ups?170:sess.bad===0?120:45);replay($('#buddy'),'hop');rewardCheck();
@@ -667,7 +696,7 @@ function finishRound(){const total=sess.ok+sess.bad;let title,extra='';
 function finishRace(){if(!sess||sess.over)return;sess.over=true;cancelAnimationFrame(raf);
  const done=sess.pos>=1-1e-9,place=done?1+sess.riv.filter(r=>r.pos>=1).length:4,prize=[15,8,4,1][place-1];
  S.carrots+=prize;sess.gain.c+=prize;if(place===1){S.trophy.g++;addXP(5);sess.gain.x+=5;if(S.trophy.g%3===0)grantCard('Za trzecią złotą rozetę z rzędu w kolekcji.');}else if(place===2)S.trophy.s++;else if(place===3)S.trophy.b++;save();
- if(place<=3){sfx('win');confetti([170,80,40][place-1]);}rewardCheck();
+ storyEvent('race',place);if(place<=3){sfx('win');confetti([170,80,40][place-1]);}rewardCheck();
  const txt=['Złota rozeta!','Srebrna rozeta','Brązowa rozeta','Tym razem bez rozety'][place-1];
  $('#pbody').innerHTML=`<div class="sum"><h2>${esc(sess.race.n)}</h2><p class="big">${place}. miejsce</p><p>${txt}${done?'':' Rywale byli szybsi. Potrenuj i spróbuj jeszcze raz.'}</p><p><b>+${sess.gain.c} marchewek · +${sess.gain.x} podków</b></p><p class="small">Dobre odpowiedzi: ${sess.ok} · potknięcia: ${sess.bad}</p>${ups()}<button class="btn" data-act="quit">Wróć do stajni</button></div>`;}
 
@@ -713,7 +742,7 @@ let cardQueue=[];
 function grantCard(why){const left=BREEDS.filter(b=>!S.cards.includes(b.id));if(!left.length)return null;const b=left[Math.floor(Math.random()*left.length)];S.cards.push(b.id);cardQueue.push({b,why});return b;}
 function showCards(){if(!cardQueue.length||!$('#modal').hidden)return;const {b,why}=cardQueue.shift();sfx('win');confetti(120);
  modal(`<h2>Nowa karta!</h2><p class="small">${esc(why)}</p>${cardHTML(b,true)}<button class="btn go" data-act="cardok">Super!</button>`);}
-function rewardCheck(){SECTIONS.concat(allSections().filter(s=>s.id==='own')).forEach(s=>{const m=mastery(s);if(m.n>=2&&m.done===m.n&&!S.mastered[s.id]){S.mastered[s.id]=1;grantCard('Opanowany cały rozdział '+s.id+': '+s.title+'.');}});save();setTimeout(showCards,900);}
+function rewardCheck(){storyEvent('check');SECTIONS.concat(allSections().filter(s=>s.id==='own')).forEach(s=>{const m=mastery(s);if(m.n>=2&&m.done===m.n&&!S.mastered[s.id]){S.mastered[s.id]=1;grantCard('Opanowany cały rozdział '+s.id+': '+s.title+'.');}});save();setTimeout(showCards,900);}
 function luckyDraw(){if(S.luckyDone===today()||S.lastGoal!==today())return;S.luckyDone=today();const r=Math.random();let prize;
  const items=ITEMS.filter(it=>!it.m&&!S.owned.includes(it.id)&&it.p<=40);
  if(r<.15&&BREEDS.some(b=>!S.cards.includes(b.id))){const b=grantCard('Wylosowana z podkowy szczęścia.');cardQueue.pop();prize=`<p><b>Karta do albumu!</b></p>${cardHTML(b,true)}`;}
@@ -744,7 +773,7 @@ function miniAnswer(i,btn){const q=sess.queue[sess.i];if(sess.q.done)return;sess
  save();fxAnswer(ok,btn);const fb=$('#fb');
  fb.innerHTML=ok?`<div class="fb ok">Dobrze! +2 marchewki<br>${esc(q.full)}</div>`:`<div class="fb no">Poprawnie: <div class="ans">${esc(q.full)}</div><div style="margin-top:10px"><button class="btn" data-act="mnext">Dalej</button></div></div>`;
  speak(q.full);if(ok)setTimeout(()=>{if(sess&&sess.mode==='mini'&&sess.q.done&&sess.queue[sess.i]===q){sess.i++;drawMini();}},1100);fb.scrollIntoView({block:'nearest'});}
-function finishMini(){const g=MINI[S.season],flawless=sess.bad===0;if(flawless){S.carrots+=5;sess.gain.c+=5;}save();$('#pbar').style.width='100%';sfx('win');confetti(flawless?130:50);replay($('#buddy'),'hop');
+function finishMini(){const g=MINI[S.season],flawless=sess.bad===0;storyEvent('mini',sess.ok);if(flawless){S.carrots+=5;sess.gain.c+=5;}save();$('#pbar').style.width='100%';sfx('win');confetti(flawless?130:50);replay($('#buddy'),'hop');
  $('#pbody').innerHTML=`<div class="sum"><h2>${esc(g.n)}${flawless?' bez błędu!':''}</h2>${horseSVG(sess.ho)}<p class="big">${sess.ok} / ${sess.queue.length}</p><p><b>+${sess.gain.c} marchewek · +${sess.gain.x} podków</b></p>${ups()}<button class="btn go" data-act="mini">Jeszcze raz</button><button class="btn alt" data-act="quit">Wróć do stajni</button></div>`;rewardCheck();}
 /* ranking */
 let rankRows=null,rankState='idle',boardSent='';
@@ -757,6 +786,161 @@ function rankHTML(){if(rankState==='guest')return '<p class="small">Ranking dzia
  if(!rankRows)return '<p class="small">Wczytywanie…</p>';const wk=weekKey();const rows=rankRows.map(r=>({me:AUTH&&r.user_id===AUTH.uid,name:r.name||'Gracz',d:r.data||{}})).map(r=>Object.assign(r,{w:r.d.wk===wk?(r.d.week||0):0})).sort((a,b)=>b.w-a.w||(b.d.mastered||0)-(a.d.mastered||0));
  return `<ol class="rank">${rows.map((r,i)=>`<li class="${r.me?'me':''}"><span class="pos">${i+1}</span><span>${esc(r.name)}<br><span class="sub">${r.d.mastered||0} opanowanych słówek · ${r.d.gold||0} złotych rozet · ${r.d.cards||0} kart</span></span><span>${r.w} pkt</span></li>`).join('')}</ol><p class="small">Punkty to dobre odpowiedzi w tym tygodniu. Ranking zeruje się w poniedziałek.</p>`;}
 function paintRank(){const e=$('#rank');if(e)e.innerHTML=rankHTML();}
+/* ================= FABUŁA: Stajnia pod Lipami ================= */
+const hero=()=>S.name||'Ty';
+const fill=t=>String(t).replace(/\{name\}/g,hero());
+/* postacie: stopy w (0,0) */
+function person(k,x,y,s,flip){const skin='#f2c9a0';let hair='',shirt='#e84a8a',legs='#3b4a6b',extra='';
+ if(k==='girl'){hair=`<path d="M-12 -60 Q-12 -74 0 -74 Q12 -74 12 -60 L12 -54 Q8 -64 0 -64 Q-8 -64 -12 -54Z" fill="#6b3a1e"/><path d="M10 -64 Q24 -62 20 -44 Q16 -54 10 -56Z" fill="#6b3a1e"/><circle cx="12" cy="-63" r="3" fill="#e84a8a"/>`;shirt='#2e8b57';}
+ if(k==='emma'){hair=`<path d="M-13 -58 Q-14 -76 0 -75 Q14 -76 13 -58 L13 -46 L8 -46 L8 -60 Q0 -64 -8 -60 L-8 -46 L-13 -46Z" fill="#f2cc5a"/>`;shirt='#c0392b';}
+ if(k==='grzywa'){hair=`<rect x="-13" y="-74" width="26" height="9" rx="4" fill="#4a5568"/><rect x="-16" y="-67" width="20" height="4" rx="2" fill="#4a5568"/><path d="M-7 -52 Q0 -48 7 -52 Q4 -49 0 -50 Q-4 -49 -7 -52Z" fill="#3a2b22"/>`;shirt='#6b7a3a';legs='#4a3a2a';}
+ if(k==='dziadek'){hair=`<path d="M-11 -64 Q-12 -72 0 -72 Q12 -72 11 -64 Q6 -68 0 -68 Q-6 -68 -11 -64Z" fill="#d9d9d9"/><path d="M-9 -52 Q0 -40 9 -52 Q6 -46 0 -45 Q-6 -46 -9 -52Z" fill="#e6e6e6"/><circle cx="-4" cy="-59" r="3.5" fill="none" stroke="#333" stroke-width="1.2"/><circle cx="4" cy="-59" r="3.5" fill="none" stroke="#333" stroke-width="1.2"/>`;shirt='#7a5a3a';}
+ const face=`<circle cx="-4" cy="-59" r="1.6" fill="#2b1d14"/><circle cx="4" cy="-59" r="1.6" fill="#2b1d14"/>${k==='grzywa'?'':'<path d="M-4 -53 Q0 -50 4 -53" stroke="#a0522d" stroke-width="1.5" fill="none"/>'}`;
+ return `<g transform="translate(${x} ${y}) scale(${(flip?-1:1)*s} ${s})"><rect x="-8" y="-24" width="7" height="24" rx="3" fill="${legs}"/><rect x="1" y="-24" width="7" height="24" rx="3" fill="${legs}"/><path d="M-12 -46 Q-12 -48 -10 -48 L10 -48 Q12 -48 12 -46 L12 -22 L-12 -22Z" fill="${shirt}"/><rect x="-17" y="-46" width="6" height="20" rx="3" fill="${shirt}"/><rect x="11" y="-46" width="6" height="20" rx="3" fill="${shirt}"/><circle cx="0" cy="-60" r="12" fill="${skin}"/>${face}${hair}${extra}</g>`;}
+function hsv(coat,x,y,w,acc,cls,op){return horseSVG({coat,name:'',acc:acc||[]},cls).replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${(w*156/224).toFixed(1)}" opacity="${op||1}" `);}
+function barnSVG(st,day){/* st: 0..14 etapy odbudowy */const roofHoles=st<1;
+ return `<g><rect x="110" y="78" width="130" height="92" fill="${st>=1?'#a3322a':'#7a4a30'}"/><polygon points="100,82 175,34 250,82" fill="${st>=1?'#5b3a24':'#6b5444'}"/>
+ ${roofHoles?'<path d="M140 60 l12 -6 l4 10 l-10 4Z M190 50 l10 2 l-2 12 l-10 -4Z" fill="#2b2b2b"/><path d="M118 100 l18 30 M228 96 l-10 34" stroke="#4a3020" stroke-width="3"/>':''}
+ ${st>=2?'<rect x="155" y="112" width="40" height="58" fill="#5b3a24"/><path d="M155 112 L195 170 M195 112 L155 170" stroke="#f6e7b4" stroke-width="3"/>':'<rect x="155" y="112" width="40" height="58" fill="#2b1d14"/>'}
+ <rect x="125" y="94" width="18" height="16" fill="${st>=2?'#ffe9a8':'#333'}" stroke="#f6e7b4" stroke-width="2"/><rect x="207" y="94" width="18" height="16" fill="${st>=2?'#ffe9a8':'#333'}" stroke="#f6e7b4" stroke-width="2"/>
+ ${st>=3?'<g stroke="#f6e7b4" stroke-width="4"><path d="M10 150 L100 150 M10 165 L100 165 M250 150 L310 150 M250 165 L310 165"/></g><g fill="#f6e7b4"><rect x="12" y="140" width="6" height="32"/><rect x="52" y="140" width="6" height="32"/><rect x="92" y="140" width="6" height="32"/><rect x="258" y="140" width="6" height="32"/><rect x="300" y="140" width="6" height="32"/></g>':''}
+ ${st>=4?'<rect x="135" y="64" width="80" height="16" rx="3" fill="#f6e7b4" stroke="#5b3a24" stroke-width="2"/><text x="175" y="76" font-size="9" font-weight="800" text-anchor="middle" fill="#5b3a24" font-family="Nunito,sans-serif">POD LIPAMI</text>':''}
+ ${st>=5?'<g><circle cx="120" cy="172" r="5" fill="#e84a8a"/><circle cx="132" cy="174" r="5" fill="#ffd54a"/><circle cx="218" cy="173" r="5" fill="#fff"/><circle cx="230" cy="172" r="5" fill="#e84a8a"/></g>':''}
+ ${st>=6?'<g><rect x="149" y="104" width="3" height="10" fill="#333"/><circle cx="150.5" cy="117" r="4" fill="#ffd54a"/><rect x="198" y="104" width="3" height="10" fill="#333"/><circle cx="199.5" cy="117" r="4" fill="#ffd54a"/></g>':''}
+ ${st>=7?'<rect x="174" y="14" width="2" height="22" fill="#5b3a24"/><path d="M176 14 L194 19 L176 24Z" fill="#2e8b57"/>':''}
+ ${st>=9?'<g><path d="M262 60 Q262 40 275 40 Q288 40 288 60Z" fill="#3f7a4f"/><rect x="272" y="60" width="6" height="20" fill="#5b3a24"/><path d="M30 64 Q30 40 46 40 Q62 40 62 64Z" fill="#3f7a4f"/><rect x="43" y="64" width="6" height="22" fill="#5b3a24"/></g>':''}
+ ${st>=11?'<path d="M118 40 Q175 20 232 40" stroke="#e84a8a" stroke-width="3" fill="none"/><g fill="#ffd54a"><circle cx="140" cy="33" r="3"/><circle cx="160" cy="28" r="3"/><circle cx="190" cy="28" r="3"/><circle cx="210" cy="33" r="3"/></g>':''}</g>`;}
+const BG={
+ ruin:()=>`<rect width="320" height="200" fill="#a9bccb"/><ellipse cx="80" cy="40" rx="50" ry="14" fill="#c9d4dd"/><ellipse cx="240" cy="30" rx="40" ry="12" fill="#c9d4dd"/><rect y="150" width="320" height="50" fill="#7f955e"/>${barnSVG(0)}`,
+ stable:()=>`<rect width="320" height="200" fill="#bfe3f5"/><circle cx="285" cy="35" r="18" fill="#ffd54a"/><rect y="150" width="320" height="50" fill="#7bb36a"/>${barnSVG(Math.max(1,S.story.built))}`,
+ room:()=>`<rect width="320" height="200" fill="#ecd9b0"/><rect x="200" y="30" width="80" height="70" fill="#bfe3f5" stroke="#8a5a3a" stroke-width="6"/><path d="M240 30 L240 100 M200 65 L280 65" stroke="#8a5a3a" stroke-width="4"/><circle cx="225" cy="80" r="14" fill="#5f9a4a"/><rect y="160" width="320" height="40" fill="#a0724a"/><rect x="20" y="40" width="54" height="40" fill="#fffdf5" stroke="#b8892c" stroke-width="3"/>${hsv('lipicaner',24,46,46)}`,
+ town:()=>`<rect width="320" height="200" fill="#bfe3f5"/><rect x="0" y="60" width="70" height="100" fill="#e6a57e"/><rect x="70" y="40" width="80" height="120" fill="#f2d98a"/><rect x="150" y="70" width="70" height="90" fill="#9cc3e0"/><rect x="220" y="50" width="100" height="110" fill="#e88f8f"/><g fill="#fffdf5">${[10,40,85,115,165,190,235,275].map(x=>`<rect x="${x}" y="80" width="16" height="18"/>`).join('')}</g><path d="M0 110 L320 110 L320 124 L0 124Z" fill="#c0392b"/><g fill="#fff">${Array.from({length:16},(_,i)=>`<rect x="${i*20}" y="110" width="10" height="14"/>`).join('')}</g><rect y="160" width="320" height="40" fill="#b7a58a"/>`,
+ night:()=>`<rect width="320" height="200" fill="#1c2546"/><circle cx="270" cy="34" r="16" fill="#fff6c8"/><circle cx="263" cy="30" r="16" fill="#1c2546"/><g fill="#fff">${[[30,20],[80,40],[130,15],[190,30],[220,60],[60,70],[300,80]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.6"/>`).join('')}</g><g fill="#0f1730">${[0,40,80,230,270,300].map(x=>`<polygon points="${x},150 ${x+25},70 ${x+50},150"/>`).join('')}</g><rect y="150" width="320" height="50" fill="#1a2a24"/>`,
+ forest:()=>`<rect width="320" height="200" fill="#cfe9c4"/><ellipse cx="160" cy="170" rx="120" ry="30" fill="#e8f3c8"/><g fill="#3f7a4f">${[[20,40],[60,20],[250,30],[290,50],[110,10]].map(p=>`<path d="M${p[0]} ${p[1]+100} Q${p[0]} ${p[1]} ${p[0]+30} ${p[1]} Q${p[0]+60} ${p[1]} ${p[0]+60} ${p[1]+100}Z"/>`).join('')}</g><rect y="160" width="320" height="40" fill="#7bb36a" opacity=".7"/>`};
+const C=(k,x,y,s,f)=>({k,x,y,s:s||1,f}),H=(coat,x,y,w,acc,op)=>({k:'horse',coat,x,y,w,acc,op});
+const STORY_PROLOG=[
+ {bg:'ruin',cast:[H('kasztan',30,110,90)],txt:'Na końcu wiejskiej drogi stoi stara Stajnia pod Lipami. Kiedyś była najsłynniejsza w okolicy. Dziś dach przecieka, a w boksach mieszka tylko jeden mały kucyk.'},
+ {bg:'room',cast:[C('girl',120,178,1.2)],txt:'{name} dostaje list od dziadka, który kiedyś prowadził tę stajnię.',who:'List od dziadka',pl:'„{name}, stajnia jest teraz Twoja. Uratuje ją ten, kto zdobędzie Złotą Podkowę na Wielkich Zawodach w Anglii. Naucz się angielskiego, a konie Ci pomogą.”'},
+ {bg:'ruin',cast:[C('grzywa',240,182,1.25,1),C('girl',90,182,1.15)],txt:'Przy bramie pojawia się sąsiad, Pan Grzywa.',who:'Pan Grzywa',en:'What an old ruin! I will buy it and build a car park here!',pl:'Ale stara rudera! Kupię ją i zrobię tu parking!'},
+ {bg:'ruin',cast:[C('girl',100,182,1.2),H('kasztan',170,120,90)],txt:'{name} zaciska pięści: Nigdy! Stajnia pod Lipami znowu będzie najpiękniejsza w okolicy.'},
+ {bg:'night',cast:[H('lipicaner',200,112,70,[],.9)],txt:'Tej nocy, przez okno, {name} widzi przy lesie białego konia. Mruga oczami… i koń znika. Kim jest?'},
+ {bg:'stable',cast:[C('girl',160,182,1.2),H('kasztan',40,112,100)],txt:'Zaczynamy! Każde dobrze nauczone słówko to krok do uratowania stajni. Zadania znajdziesz w zakładce Historia.'}];
+const STORY=[
+ {id:'c1',u:3,n:'Rozdział 1: Zapasy z miasteczka',
+  intro:[{bg:'stable',cast:[C('girl',150,182,1.2),H('kasztan',30,112,100)],txt:'Kucyk jest głodny, a w stajni nie ma ani źdźbła siana. Trzeba iść do miasteczka.'},
+   {bg:'town',cast:[C('girl',90,182,1.2),C('grzywa',250,182,1.2,1)],txt:'Na rynku trwa angielski jarmark: sprzedawcy przyjechali aż z Anglii! Jest i Pan Grzywa.',who:'Pan Grzywa',en:'You can\u2019t buy anything. You don\u2019t speak English!',pl:'Nic nie kupisz. Nie mówisz po angielsku!'},
+   {bg:'town',cast:[C('girl',160,182,1.25)],txt:'{name} uśmiecha się: Zobaczymy! Pierwsze zadanie: zrobić zakupy na jarmarku.'}],
+  quests:[
+   {t:'mini',n:7,txt:'Zakupy na jarmarku: w zakładce Tor zagraj w Targ dla konia i zdobądź co najmniej 7 dobrych odpowiedzi.'},
+   {t:'feed',n:3,txt:'Konie wreszcie mają co jeść. Nakarm je 3 razy (przycisk Nakarm w stajni).'},
+   {t:'letter',id:'L1',txt:'Nauczycielka dała Ci adres Emmy z Anglii, która też kocha konie. Przeczytaj jej list i odpowiedz na pytania.'},
+   {t:'correct',n:40,txt:'Pan Grzywa wyzwał Cię na wyścig. Trenuj: zdobądź 40 dobrych odpowiedzi w Sezonie 1.'},
+   {t:'race',n:1,txt:'Wygraj wyścig z koniem Pana Grzywy (zakładka Tor; wyścigi otwierają się na poziomie 4).'},
+   {t:'choice',id:'k1',txt:'Po wyścigu coś się dzieje przy rowie… Zobacz scenę i zdecyduj.',
+    scene:[{bg:'forest',cast:[H('gniady',170,118,90),C('grzywa',120,182,1.2)],txt:'Wracając do domu, {name} słyszy rżenie. Koń Pana Grzywy utknął w błotnistym rowie, a Pan Grzywa nie daje rady go wyciągnąć.',who:'Pan Grzywa',en:'Can you help me, please?',pl:'Czy możesz mi pomóc?'}],
+    a:{l:'Pomogę mu',txt:'{name} podaje linę i razem wyciągacie konia. Pan Grzywa długo milczy, a potem mówi cicho: „Dziękuję”. Może nie jest taki zły?',card:1},
+    b:{l:'Biegnę do swoich koni',txt:'{name} biegnie po dorosłych i po chwili przychodzi pomoc. Koń jest bezpieczny, ale Pan Grzywa patrzy spode łba.',carrots:20}},
+   {t:'exam',txt:'Emma zaprasza Cię do wspólnego projektu. Zdaj egzamin Sezonu 1 (zakładka Tor), żeby pokazać, ile już umiesz.'}],
+  outro:[{bg:'stable',cast:[C('girl',150,182,1.2),H('kasztan',30,112,100)],txt:'Dach jest naprawiony, konie najedzone, a na drzwiach wisi nowy szyld. Przychodzi list od Emmy.',who:'Emma',en:'Great news! I am coming to Poland for a week. Can I stay with you?',pl:'Świetne wieści! Przyjeżdżam do Polski na tydzień. Mogę u Ciebie zamieszkać?'},
+   {bg:'night',cast:[C('girl',90,182,1.1),H('lipicaner',210,116,64,[],.85)],txt:'W nocy przy stajni znów pojawia się biały koń. Rano w błocie są ślady kopyt, a na płocie wisi długi, srebrny włos z grzywy. Tajemnica trwa… Ciąg dalszy w Sezonie 2.'}],
+  reward:{carrots:30,clue:'Srebrny włos z grzywy na płocie stajni'}},
+ {id:'c2',u:4,n:'Rozdział 2: Tydzień z Emmą',
+  intro:[{bg:'town',cast:[C('emma',200,182,1.2,1),C('girl',110,182,1.2)],txt:'Na dworcu wysiada dziewczyna w czerwonej kurtce. To Emma!',who:'Emma',en:'Hello, {name}! I love your horses! What can we do this week?',pl:'Cześć! Kocham Twoje konie! Co będziemy robić w tym tygodniu?'},
+   {bg:'stable',cast:[C('emma',230,182,1.15,1),C('girl',150,182,1.2),H('kasztan',20,112,90)],txt:'{name} opowiada Emmie o białym koniu. Emma szeroko otwiera oczy: musicie go znaleźć!'}],
+  quests:[
+   {t:'mini',n:7,txt:'Zaplanuj tydzień z Emmą: w zakładce Tor zagraj w Plan weekendu i zdobądź co najmniej 7 dobrych odpowiedzi.'},
+   {t:'letter',id:'L2',txt:'Emma zostawiła na stole listę pomysłów. Przeczytaj ją i odpowiedz na pytania.'},
+   {t:'mastered',n:5,txt:'Zakładacie z Emmą kółko jeździeckie. Opanuj 5 słówek z Sezonu 2 (każde trzeba dobrze powtórzyć kilka razy).'},
+   {t:'write',n:15,txt:'Nocna warta: czekacie na białego konia. Napisz poprawnie 15 słówek w trybie Pisanie.'},
+   {t:'choice',id:'k2',txt:'Biały koń się pojawił! Zobacz scenę i zdecyduj, jak do niego podejść.',
+    scene:[{bg:'night',cast:[C('emma',60,182,1.05),C('girl',100,182,1.1),H('lipicaner',190,112,80,[],.95)],txt:'Księżyc świeci jasno. Biały koń stoi przy płocie i patrzy prosto na Was.',who:'Emma',en:'Look! She is so beautiful! Be careful\u2026',pl:'Patrz! Jest taka piękna! Ostrożnie…'}],
+    a:{l:'Podejdę powoli z marchewką',txt:'Koń bierze marchewkę z ręki, trąca {name} nosem… i odbiega w stronę lasu, oglądając się, jakby chciał, żebyście poszły za nim.',card:1},
+    b:{l:'Zostanę i zaśpiewam mu cicho',txt:'Koń nadstawia uszu, słucha chwilę, a potem spokojnie odchodzi do lasu. Na trawie zostaje stara, zardzewiała podkowa.',carrots:20}},
+   {t:'race',n:2,txt:'Zawody w miasteczku! Zajmij 1. albo 2. miejsce, przed koniem Pana Grzywy.'},
+   {t:'exam',txt:'Ostatni dzień Emmy. Zdaj egzamin Sezonu 2, a potem idźcie razem do lasu.'}],
+  outro:[{bg:'forest',cast:[C('emma',70,182,1.05),C('girl',110,182,1.1),H('lipicaner',170,112,100)],txt:'Na leśnej polanie stoi biały koń. Na jego szyi wisi stary znaczek z napisem „Lilia”. {name} pamięta to imię ze zdjęcia w pokoju dziadka!'},
+   {bg:'room',cast:[C('girl',150,178,1.2)],txt:'To Lilia, mistrzyni dziadka, która zaginęła wiele lat temu. Szukała drogi do domu. W jej grzywie {name} znajduje mały kluczyk z karteczką.',who:'Karteczka',en:'For the Golden Horseshoe. Look under the old lime tree.',pl:'Do Złotej Podkowy. Szukaj pod starą lipą.'},
+   {bg:'stable',cast:[C('emma',250,182,1.1,1),C('girl',170,182,1.2),H('lipicaner',20,112,110)],txt:'Lilia zamieszkała w stajni. Emma wraca do Anglii, ale obiecuje: zobaczymy się na Wielkich Zawodach! Co otwiera kluczyk? Ciąg dalszy w kolejnym rozdziale…',who:'Emma',en:'See you in England, {name}!',pl:'Do zobaczenia w Anglii!'}],
+  reward:{carrots:50,clue:'Kluczyk: „Szukaj pod starą lipą”',card:'lipicaner'}}];
+const LETTERS={
+ L1:{t:'Pierwszy list od Emmy',en:"Hi {name}!\nMy name is Emma. I live in a terraced house in a suburb of York. Our neighbour has a horse! On Saturdays I go to the greengrocer's and buy a bunch of carrots for him. There is a sweet shop next to it, but horses can't eat sweets! Do you have a horse? Write soon!\nLove, Emma",
+  qs:[{q:'Gdzie mieszka Emma?',o:['W domu szeregowym na przedmieściu','W bloku w centrum miasta','W stajni','Na łodzi na kanale'],a:0},
+      {q:'Co Emma kupuje dla konia sąsiada?',o:['Kiść marchewek','Pudełko czekoladek','Bochenek chleba','Butelkę soku'],a:0},
+      {q:'Gdzie Emma kupuje marchewki?',o:['U warzywniaka','W cukierni','W aptece','W sklepie zoologicznym'],a:0}]},
+ L2:{t:'Lista pomysłów Emmy',en:"Ideas for our week:\nMonday: have a picnic by the canal.\nTuesday: do a puzzle and play a board game.\nWednesday: go to a concert in town!\nThursday: wear fancy dress. I want to be a unicorn!\nFriday: have a sleepover in the stable?\nEmma",
+  qs:[{q:'Co robicie w poniedziałek?',o:['Piknik nad kanałem','Koncert w mieście','Szycie','Geocaching'],a:0},
+      {q:'Za kogo chce się przebrać Emma?',o:['Za jednorożca','Za konia','Za czarodzieja','Za tygrysa'],a:0},
+      {q:'Gdzie Emma chce nocować w piątek?',o:['W stajni','U sąsiada','W hotelu','W namiocie'],a:0}]}};
+function chOf(u){return STORY.find(c=>c.u===u);}
+function chState(c){return S.story.ch[c.id]||(S.story.ch[c.id]={started:0,qi:0,n:0,done:0,choice:null,outro:0});}
+function curQuest(){const c=chOf(S.season);if(!c)return null;const st=chState(c);if(!st.started||st.done)return null;return {c,st,q:c.quests[st.qi]};}
+function storyAlert(){if(!S||!S.story)return false;if(!S.story.seen.prolog)return true;const c=chOf(S.season);if(!c)return false;const st=chState(c);return !st.started||(st.done&&!st.outro)||(!st.done&&c.quests[st.qi].t==='choice');}
+function questTarget(q){return q.t==='race'?1:(q.n||1);}
+function questNow(q,st){if(q.t==='mastered'){let d=0;SECTIONS.filter(s=>s.unit===S.season).forEach(s=>wordsOf(s).forEach(w=>{if((S.words[w.id]||{}).m>=5)d++;}));return d;}return st.n;}
+function storyEvent(type,val){const cq=curQuest();if(!cq)return;const {c,st,q}=cq;let ok=false;
+ if(type==='check'&&q.t==='mastered')ok=questNow(q,st)>=q.n;
+ else if(type!==q.t)return;
+ else if(['correct','write','feed'].includes(type)){st.n++;ok=st.n>=q.n;}
+ else if(type==='mini')ok=val>=q.n;
+ else if(type==='race')ok=val<=q.n;
+ else if(type==='exam')ok=true;
+ else if(type==='letter')ok=val===q.id;
+ if(ok)questDone(c,st);}
+function questDone(c,st){st.qi++;st.n=0;S.story.built++;S.carrots+=10;if(st.qi>=c.quests.length)st.done=1;save();
+ toast(st.done?'Koniec rozdziału! Zakończenie czeka w zakładce Historia.':'Zadanie z historii wykonane! +10 marchewek');if(!sess){render();}sfx('buy');}
+/* sceny */
+let SCN=null;
+function sceneSVG(sc){return `<svg class="scene" viewBox="0 0 320 200" aria-hidden="true">${BG[sc.bg]()}${(sc.cast||[]).map(a=>a.k==='horse'?hsv(a.coat,a.x,a.y,a.w,a.acc,'idle',a.op):person(a.k,a.x,a.y,a.s,a.f)).join('')}</svg>`;}
+function playScenes(list,done){SCN={list,i:0,done};drawScene();}
+function drawScene(){const {list,i}=SCN,sc=list[i];
+ modal(`<div class="comic">${sceneSVG(sc)}<p class="txt">${esc(fill(sc.txt))}</p>${sc.who?`<p class="who">${esc(sc.who)}:</p><div class="say">${sc.en?esc(fill(sc.en)):''}${sc.en&&sc.pl?`<small>${esc(fill(sc.pl))}</small>`:sc.pl?esc(fill(sc.pl)):''}</div>`:''}
+ <div class="pages">${list.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
+ <div class="acts">${sc.en?'<button class="btn alt" data-act="scsay">Posłuchaj</button>':''}<button class="btn go" data-act="scnext">${i<list.length-1?'Dalej':'Gotowe'}</button></div></div>`);
+ sfx('ok');}
+function nextScene(){SCN.i++;if(SCN.i<SCN.list.length)return drawScene();const d=SCN.done;SCN=null;$('#modal').hidden=true;if(d)d();else{closeModal();render();}}
+/* imię */
+function askName(then){modal(`<h2>Jak masz na imię?</h2><p>To Ty będziesz bohaterką tej historii.</p><input id="heroname" type="text" maxlength="20" value="${esc(S.name||'')}" aria-label="Imię bohaterki"><button class="btn go" data-act="heroname">Zaczynamy</button>`);askName.then=then;}
+/* listy */
+function letterHTML(id){const L=LETTERS[id];let t=esc(fill(L.en));const ws=pool().filter(w=>!w.phrase).sort((a,b)=>b.en.length-a.en.length),marks=[];
+ ws.forEach(w=>{const re=new RegExp('\\b('+esc(w.en).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')\\b','i');t=t.replace(re,m=>{marks.push(`<button class="vw" data-act="vw" data-pl="${esc(w.pl)}">${m}</button>`);return '\u0001'+(marks.length-1)+'\u0002';});});
+ t=t.replace(/\u0001(\d+)\u0002/g,(_,i)=>marks[+i]).replace(/\n/g,'<br>');
+ return `<div class="letter">${t}</div><p class="small">Dotknij żółtego słowa, żeby zobaczyć tłumaczenie.</p>`;}
+let LQ=null;
+function openLetter(id){const L=LETTERS[id];modal(`<h2>${esc(L.t)}</h2>${letterHTML(id)}<div class="acts"><button class="btn alt" data-act="lsay" data-id="${id}">Posłuchaj</button><button class="btn go" data-act="lq" data-id="${id}">Odpowiedz na pytania</button></div>`);}
+function letterQ(id,i){LQ={id,i:i||0,ok:LQ&&i?LQ.ok:0};const L=LETTERS[id],q=L.qs[LQ.i],order=shuffle(q.o.map((_,j)=>j));
+ modal(`<h2>${esc(L.t)}</h2><details><summary class="small">Pokaż list</summary>${letterHTML(id)}</details><p class="hint small">Pytanie ${LQ.i+1} z ${L.qs.length}</p><h3>${esc(q.q)}</h3><div class="opts">${order.map(j=>`<button class="opt" data-act="la" data-j="${j}">${esc(q.o[j])}</button>`).join('')}</div><div id="lfb"></div>`);}
+function letterAnswer(j,btn){const L=LETTERS[LQ.id],q=L.qs[LQ.i];if(LQ.lock)return;LQ.lock=1;const ok=j===q.a;
+ document.querySelectorAll('#modal .opt').forEach(b=>{if(+b.dataset.j===q.a)b.classList.add('right');else if(b===btn)b.classList.add('wrong');b.disabled=true;});
+ if(ok){LQ.ok++;S.carrots+=2;sfx('ok');}else sfx('no');
+ setTimeout(()=>{LQ.lock=0;if(LQ.i+1<L.qs.length){letterQ(LQ.id,LQ.i+1);}else{S.story.letters[LQ.id]=1;save();
+  modal(`<h2>Odpowiedź wysłana!</h2><p class="big" style="font-size:40px;text-align:center">${LQ.ok} / ${L.qs.length}</p><p>Emma ucieszy się z Twojej odpowiedzi. +${LQ.ok*2} marchewek.</p><button class="btn go" data-act="close">Dalej</button>`);confetti(60);storyEvent('letter',LQ.id);}},ok?700:1400);}
+/* widok Historii */
+function vStory(){const b=S.story.built;
+ let h=`<section class="card barn"><h3>Stajnia pod Lipami</h3><svg viewBox="0 0 320 200" aria-label="Stajnia, etap odbudowy ${b}">${BG.stable().replace(barnSVG(Math.max(1,b)),barnSVG(b))}${S.story.ch.c2&&S.story.ch.c2.outro?hsv('lipicaner',250,122,64):''}${hsv('kasztan',20,124,70)}</svg><p class="small">Odbudowa: ${Math.min(b,14)} / 14 · każde zadanie z historii naprawia coś w stajni.</p>${S.story.seen.prolog?'<button class="btn alt" data-act="prolog">Obejrzyj prolog jeszcze raz</button>':''}</section>`;
+ if(!S.story.seen.prolog)return h+`<section class="card"><h3>Prolog</h3><p>Stara stajnia, list od dziadka i tajemniczy biały koń. Tu zaczyna się Twoja historia.</p><button class="btn go pulse" data-act="prolog">Zacznij historię</button></section>`;
+ STORY.forEach(c=>{const st=chState(c),here=c.u===S.season;
+  if(!here){h+=`<section class="card off"><h3>${c.n}</h3><p class="small">${st.done?'Rozdział ukończony.':'Ten rozdział toczy się w '+(SEASONS.find(z=>z.u===c.u)||{}).n+'.'}</p><button class="btn alt" data-act="season" data-u="${c.u}">Przełącz na ${(SEASONS.find(z=>z.u===c.u)||{}).n}</button></section>`;return;}
+  h+=`<section class="card"><h3>${c.n}</h3>`;
+  if(!st.started){h+=`<p>Nowy rozdział czeka!</p><button class="btn go pulse" data-act="chstart" data-c="${c.id}">Czytaj początek</button></section>`;return;}
+  h+=c.quests.map((q,i)=>{const done=i<st.qi||st.done,now=!st.done&&i===st.qi,tg=questTarget(q),cur=now?Math.min(questNow(q,st),tg):0;
+   return `<div class="quest ${done?'done':now?'now':'todo'}"><b>${done?'✓':i+1}</b><span>${now||done?esc(fill(q.txt)):'Zadanie ukryte, pojawi się później.'}${now&&tg>1&&['correct','write','feed','mastered'].includes(q.t)?`<div class="bar"><i style="width:${cur/tg*100}%"></i></div><span class="small">${cur} / ${tg}</span>`:''}</span>${now?`<button class="btn go" data-act="qgo">${q.t==='choice'?'Zobacz':'Idź'}</button>`:''}</div>`;}).join('');
+  if(st.done)h+=`<div class="acts" style="margin-top:8px"><button class="btn go${st.outro?'':' pulse'}" data-act="chend" data-c="${c.id}">${st.outro?'Zakończenie jeszcze raz':'Przeczytaj zakończenie'}</button></div>`;
+  h+=`<div class="acts" style="margin-top:8px"><button class="btn alt" data-act="chstart" data-c="${c.id}">Początek rozdziału</button></div></section>`;});
+ const ls=Object.keys(LETTERS).filter(id=>S.story.letters[id]);if(ls.length)h+=`<section class="card"><h3>Listy od Emmy</h3><div class="chips">${ls.map(id=>`<button class="chip" data-act="letter" data-id="${id}">${esc(LETTERS[id].t)}</button>`).join('')}</div></section>`;
+ h+=`<section class="card"><h3>Tajemnica białego konia</h3>${['Biały koń przy lesie, widziany w nocy'].concat(S.story.clues).map(c=>`<div class="clue"><span>🔎</span><span>${esc(c)}</span></div>`).join('')}${S.story.clues.length<2?'<p class="small">Kolejne wskazówki odkryjesz w następnych rozdziałach.</p>':''}</section>`;
+ return h;}
+function goQuest(){const cq=curQuest();if(!cq)return;const q=cq.q;
+ if(q.t==='mini')return startMini();if(q.t==='exam')return startExam();if(q.t==='letter')return openLetter(q.id);
+ if(q.t==='race'){tab='track';return render(true);}
+ if(q.t==='choice')return playScenes(q.scene,()=>{modal(`<h2>Co robisz?</h2><div class="opts"><button class="opt" data-act="choose" data-c="a">${esc(q.a.l)}</button><button class="opt" data-act="choose" data-c="b">${esc(q.b.l)}</button></div>`);});
+ tab='home';render(true);}
+function choose(k){const cq=curQuest();if(!cq||cq.q.t!=='choice')return;const o=cq.q[k];cq.st.choice=k;let extra='';
+ if(o.card){const b=grantCard('Za dobre serce w historii.');cardQueue.pop();if(b)extra=cardHTML(b,true);}
+ if(o.carrots){S.carrots+=o.carrots;extra=`<p class="big" style="font-size:30px;text-align:center">+${o.carrots} marchewek</p>`;}
+ questDone(cq.c,cq.st);modal(`<div class="comic"><p class="txt">${esc(fill(o.txt))}</p>${extra}<button class="btn go" data-act="close">Dalej</button></div>`);confetti(50);}
+function chapterEnd(id){const c=STORY.find(x=>x.id===id),st=chState(c);playScenes(c.outro,()=>{if(!st.outro){st.outro=1;const r=c.reward;S.carrots+=r.carrots;if(r.clue)S.story.clues.push(r.clue);let extra='';
+ if(r.card&&!S.cards.includes(r.card)){S.cards.push(r.card);extra=cardHTML(BREEDS.find(b=>b.id===r.card),true);}
+ save();sfx('win');confetti(200);modal(`<h2>Rozdział ukończony!</h2><p>+${r.carrots} marchewek${r.clue?' i nowa wskazówka: '+esc(r.clue):''}.</p>${extra}<button class="btn go" data-act="close">Super!</button>`);}else{closeModal();render();}});}
 function putOn(ho,it){if(it.g)ho.acc=ho.acc.filter(a=>(ITEMS.find(x=>x.id===a)||{}).g!==it.g);ho.acc.push(it.id);}
 /* ---------- zdarzenia ---------- */
 const A={
@@ -778,6 +962,12 @@ const A={
  guest:()=>{authStore(null);start();},
  logout:()=>{clearTimeout(save.t);const p=AUTH&&S.ts?pushCloud():Promise.resolve();p.then(()=>{authStore(null);showLogin();});},
  rate:d=>{S.rate=+d.r;save();speak('a bunch of flowers from the florist');parentPanel();},
+ prolog:()=>{const go=()=>playScenes(STORY_PROLOG,()=>{S.story.seen.prolog=1;save();closeModal();render(true);});if(!S.name)askName(go);else go();},
+ heroname:()=>{const v=$('#heroname').value.trim().slice(0,20);if(!v)return toast('Wpisz swoje imię.');S.name=v;boardSent='';save();$('#modal').hidden=true;askName.then&&askName.then();},
+ scnext:()=>nextScene(),scsay:()=>{const sc=SCN&&SCN.list[SCN.i];if(sc&&sc.en)speak(fill(sc.en));},
+ chstart:d=>{const c=STORY.find(x=>x.id===d.c),st=chState(c);playScenes(c.intro,()=>{st.started=1;save();closeModal();render(true);});},
+ chend:d=>chapterEnd(d.c),qgo:()=>goQuest(),choose:d=>choose(d.c),
+ letter:d=>openLetter(d.id),lq:d=>{LQ=null;letterQ(d.id,0);},la:(d,b)=>letterAnswer(+d.j,b),lsay:d=>speak(fill(LETTERS[d.id].en)),vw:d=>toast(d.pl),
  lucky:()=>luckyDraw(),mini:()=>startMini(),exam:()=>startExam(),
  mopt:(d,b)=>miniAnswer(+d.i,b),mnext:()=>{sess.i++;drawMini();},
  cardok:()=>{closeModal();render();},
